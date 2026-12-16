@@ -143,6 +143,7 @@
     .nav__logo img { width: 58px; }
     .nav__links { display: flex; gap: var(--space-xl); }
     .nav__links a { padding-block: var(--space-sm); color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: none; white-space: nowrap; transition: color 180ms var(--ease-out); }
+    .nav__links a[aria-current] { color: var(--color-ink); }
     .nav__end { justify-self: end; display: flex; align-items: center; gap: var(--space-sm); }
     .nav__toggle { display: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--color-line-2); border-radius: var(--radius); background: transparent; color: var(--color-ink); cursor: pointer; }
     .nav__toggle svg { display: block; margin: auto; }
@@ -205,8 +206,9 @@
     }
 
     /* Pre i posle */
-    .ba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3xl); align-items: center; }
+    .ba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3xl); align-items: start; }
     .ba .head { margin-bottom: 0; }
+    .ba h2 { margin-top: -0.17em; }
     .ba .lead + .lead { margin-top: var(--space-md); }
     .slider { position: relative; aspect-ratio: 972 / 1080; overflow: hidden; border-radius: var(--radius); background: var(--color-carbon-2); touch-action: pan-y; }
     .slider img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-select: none; user-select: none; pointer-events: none; }
@@ -222,9 +224,40 @@
     .slider:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 3px; }
     .cap { margin-top: var(--space-sm); color: var(--color-ink-2); font-size: var(--text-sm); }
 
-    /* Odraz */
-    .odraz { padding-block: 0 var(--space-4xl); }
-    .odraz img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); }
+    /* Lampa: lak je u mraku, svetlo ide za prstom ili misem */
+    .lampa { padding-top: var(--space-4xl); background: var(--color-night); color: var(--color-ink); }
+    .lampa__scene { position: relative; overflow: hidden; width: 100%; aspect-ratio: 1.62; max-height: 78svh; touch-action: pan-y; cursor: crosshair; }
+    .lampa__scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-select: none; user-select: none; pointer-events: none; }
+    .lampa__mrak { opacity: 0.1; }
+    .js .lampa__svetlo { --x: 46%; --y: 52%; -webkit-mask-image: radial-gradient(circle clamp(130px, 19vw, 330px) at var(--x) var(--y), var(--color-bg) 30%, transparent 100%); mask-image: radial-gradient(circle clamp(130px, 19vw, 330px) at var(--x) var(--y), var(--color-bg) 30%, transparent 100%); }
+    .lampa__scene:focus-visible { outline-offset: -4px; }
+
+    /* Postupak: slika stoji, koraci prolaze */
+    .steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3xl); }
+    .stage { position: sticky; top: calc(var(--nav-h) + var(--space-lg)); height: min(calc(100svh - var(--nav-h) - var(--space-2xl)), 720px); overflow: hidden; border-radius: var(--radius); background: var(--color-carbon-2); }
+    .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); transition: clip-path 700ms var(--ease-in-out); }
+    .stage img.is-on { clip-path: inset(0 0 0 0); }
+    .stage__bar { position: absolute; inset: auto 0 0; height: 3px; background: var(--color-accent); transform: scaleX(0.2); transform-origin: 0 50%; transition: transform 700ms var(--ease-in-out); }
+    .steps__list { margin: 0; padding: 0; list-style: none; }
+    .step { display: flex; flex-direction: column; justify-content: center; min-height: 64svh; }
+    .step h3 { font-size: clamp(1.375rem, 2.3vw, 2rem); }
+    .step p { max-width: 30rem; margin-top: var(--space-sm); }
+    .step h3, .step p { color: var(--color-muted); transition: color 300ms var(--ease-out); }
+    .step.is-on h3 { color: var(--color-ink); }
+    .step.is-on p { color: var(--color-ink-2); }
+    .step__pic { display: none; }
+    html:not(.js) .stage { display: none; }
+    html:not(.js) .step__pic { display: block; border-radius: var(--radius); margin-bottom: var(--space-lg); }
+
+    /* Snimci */
+    .clips { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-lg); }
+    .clip__box { position: relative; overflow: hidden; border-radius: var(--radius); }
+    .clip video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: var(--color-carbon-2); }
+    .clip__btn { position: absolute; right: var(--space-md); bottom: var(--space-md); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--radius); background: var(--color-bg); color: var(--color-ink); cursor: pointer; }
+    .clip__btn .i-play { display: none; }
+    .clip__btn[data-state="pauza"] .i-play { display: block; }
+    .clip__btn[data-state="pauza"] .i-stop { display: none; }
+    html:not(.js) .clip__btn { display: none; }
 
     /* Radovi: jedan veliki, pa tri ista */
     .works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xl) var(--space-lg); }
@@ -232,7 +265,20 @@
     .works img { width: 100%; border-radius: var(--radius); }
     .works h3 { margin-top: var(--space-md); }
     .works p { max-width: 32rem; color: var(--color-ink-2); }
-    .works__more { margin-top: var(--space-2xl); }
+
+    /* Traka: prevlaci se, leva ivica prati ostatak strane */
+    .rail { --side: max(var(--gutter), calc((100% - 1360px) / 2 + var(--gutter))); display: flex; gap: var(--space-lg); margin-top: var(--space-2xl); padding: 0 var(--side); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--side); overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; }
+    .rail::-webkit-scrollbar { display: none; }
+    .rail.is-drag { cursor: grabbing; scroll-snap-type: none; -webkit-user-select: none; user-select: none; }
+    .rail:focus-visible { outline-offset: -2px; }
+    .rail li { flex: 0 0 clamp(230px, 25vw, 340px); scroll-snap-align: start; }
+    .rail img { width: 100%; border-radius: var(--radius); pointer-events: none; }
+    .rail h3 { margin-top: var(--space-sm); font-size: var(--text-md); }
+    .rail__end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-xl); }
+    .rail__nav { display: flex; gap: var(--space-xs); }
+    .rail__nav button { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1px solid var(--color-line-2); border-radius: var(--radius); background: transparent; color: var(--color-ink); cursor: pointer; transition: border-color 180ms var(--ease-out), opacity 180ms var(--ease-out); }
+    .rail__nav button:disabled { opacity: 0.35; cursor: not-allowed; }
+    html:not(.js) .rail__nav { display: none; }
 
     /* Majstor */
     .man__pic img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 0; border-radius: var(--radius); }
@@ -269,8 +315,13 @@
     /* Pojava pri skrolu, jednom */
     .js [data-pic] { clip-path: inset(0 0 100% 0); transition: clip-path 900ms var(--ease-in-out) calc(var(--i, 0) * 80ms); }
     .js .is-in [data-pic] { clip-path: inset(0 0 0 0); }
-    .js .head { opacity: 0; transform: translateY(16px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
-    .js .head.is-in { opacity: 1; transform: none; }
+    .js h2 .w { display: inline-block; overflow-y: clip; margin-top: -0.22em; padding-top: 0.22em; vertical-align: top; }
+    .js h2 .w > span { display: inline-block; transform: translateY(112%); transition: transform 800ms var(--ease-out) calc(var(--n, 0) * 50ms); }
+    .js .head.is-in h2 .w > span { transform: none; }
+    .js .head :is(.lead, .quote), .js .svc .card { opacity: 0; transform: translateY(16px); transition: opacity 600ms var(--ease-out) 180ms, transform 600ms var(--ease-out) 180ms; }
+    .js .head.is-in :is(.lead, .quote) { opacity: 1; transform: none; }
+    .js .svc .card { transition: opacity 500ms var(--ease-out) calc(var(--row, 1) * 70ms), transform 500ms var(--ease-out) calc(var(--row, 1) * 70ms), border-color 200ms var(--ease-out), background-color 200ms var(--ease-out); }
+    .js .svc.is-in .card { opacity: 1; transform: none; }
 
     .foot { border-top: 1px solid var(--color-line); padding-block: var(--space-xl); }
     .foot__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-lg); color: var(--color-ink-2); }
@@ -279,7 +330,7 @@
 
     @media (hover: hover) and (pointer: fine) {
       .btn--main:hover { background: var(--color-accent-2); }
-      .btn--line:hover { border-color: var(--color-ink); }
+      .btn--line:hover, .rail__nav button:hover:not(:disabled) { border-color: var(--color-ink); }
       .nav__links a:hover { color: var(--color-ink); }
       .card:hover { border-color: var(--color-accent); background: var(--color-carbon-2); }
       .hero:has(.hero__cta .btn--main:hover) .scene__blic { opacity: 1; }
@@ -295,7 +346,7 @@
 
     @media (min-width: 769px) and (max-width: 1023px) {
       .nav__links { gap: var(--space-lg); }
-      .ba, .book { gap: var(--space-xl); }
+      .ba, .book, .steps { gap: var(--space-xl); }
     }
 
     @media (max-width: 768px) {
@@ -320,12 +371,22 @@
       .js .panel:not(.is-on) { display: none; }
       .ba, .book { gap: var(--space-2xl); }
       .works { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-      .odraz img { aspect-ratio: 5 / 4; }
+      .lampa__scene { aspect-ratio: 4 / 5; }
+      .steps { grid-template-columns: minmax(0, 1fr); }
+      .stage { display: none; }
+      .step { min-height: 0; }
+      .step + .step { margin-top: var(--space-2xl); }
+      .step h3 { color: var(--color-ink); }
+      .step p { color: var(--color-ink-2); }
+      .step__pic { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; margin-bottom: var(--space-md); border-radius: var(--radius); }
     }
     @media (min-width: 481px) and (max-width: 768px) {
       .scene { --w: 150vw; left: -45.9vw; }
     }
     @media (max-width: 480px) {
+      .clips { grid-template-columns: minmax(0, 1fr); }
+      .rail li { flex-basis: 72%; }
+      .rail__nav { display: none; }
       .form { grid-template-columns: minmax(0, 1fr); }
       .stats > div { padding-inline: var(--space-xs); }
       .stats dt { font-size: 0.75rem; }
@@ -336,7 +397,9 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; }
       .js [data-pic] { clip-path: none; transition: none; }
-      .js .head { transform: none; }
+      .js h2 .w > span, .js .head :is(.lead, .quote), .js .svc .card { transform: none; opacity: 1; transition: none; }
+      .stage img, .stage__bar { transition: none; }
+      .rail { scroll-behavior: auto; }
       .btn, .card { transition-property: background-color, border-color; }
       .btn:active { transform: none; }
     }
@@ -350,6 +413,7 @@
       <a class="nav__logo" href="#vrh" aria-label="Carlab, početak strane"><img src="img/logo.png" width="400" height="332" alt=""></a>
       <nav class="nav__links" id="meni" aria-label="Glavni meni">
         <a href="#usluge">Usluge</a>
+        <a href="#postupak">Postupak</a>
         <a href="#pre-i-posle">Pre i posle</a>
         <a href="#radovi">Radovi</a>
         <a href="#majstor">O nama</a>
@@ -397,7 +461,7 @@
           <h2>Četiri stvari koje radimo na autu</h2>
           <p class="lead">Ne znaš šta tvom autu treba? Pošalji nam model i&nbsp;opiši šta te&nbsp;muči.</p>
         </div>
-        <div class="svc" id="svc">
+        <div class="svc" id="svc" data-in>
           <button class="card" type="button" aria-expanded="true" aria-controls="u-keramika">
             <span class="card__name">Keramička zaštita</span>
             <span class="card__line">Auto lakše pereš, a&nbsp;sjaj duže&nbsp;traje.</span>
@@ -437,7 +501,65 @@
       </div>
     </section>
 
-    <section class="section section--carbon" id="pre-i-posle">
+    <section class="lampa" id="lampa">
+      <div class="wrap">
+        <div class="head">
+          <h2>Uzmi lampu</h2>
+          <p class="lead">U&nbsp;mraku lajsna izgleda čisto. Pređi svetlom preko nje i&nbsp;nađi&nbsp;ogrebotine.</p>
+        </div>
+      </div>
+      <div class="lampa__scene" id="lampa-scena" tabindex="0" role="img" aria-label="Crna lajsna puna sitnih ogrebotina, pre poliranja. Lampu pomeraš mišem, prstom ili strelicama.">
+        <img class="lampa__mrak" src="img/lampa.webp" srcset="img/lampa-900.webp 900w, img/lampa.webp 2200w" sizes="(max-width: 768px) 130vw, 100vw" width="2200" height="1358" loading="lazy" alt="">
+        <img class="lampa__svetlo" src="img/lampa.webp" srcset="img/lampa-900.webp 900w, img/lampa.webp 2200w" sizes="(max-width: 768px) 130vw, 100vw" width="2200" height="1358" loading="lazy" alt="">
+      </div>
+    </section>
+
+    <section class="section section--carbon" id="postupak">
+      <div class="wrap">
+        <div class="head">
+          <h2>Pet koraka do&nbsp;odsjaja</h2>
+        </div>
+        <div class="steps">
+          <div class="stage" aria-hidden="true">
+            <img class="is-on" src="img/korak-tockovi.webp" width="1200" height="1440" loading="lazy" alt="">
+            <img src="img/korak-pregled.webp" width="1080" height="1296" loading="lazy" alt="">
+            <img src="img/korak-poliranje.webp" width="1080" height="1296" loading="lazy" alt="">
+            <img src="img/korak-priprema.webp" width="1200" height="1440" loading="lazy" alt="">
+            <img src="img/korak-provera.webp" width="1200" height="1440" loading="lazy" alt="">
+            <div class="stage__bar"></div>
+          </div>
+          <ol class="steps__list">
+            <li class="step is-on">
+              <img class="step__pic" src="img/korak-tockovi.webp" width="1200" height="1440" loading="lazy" alt="Majstor u duksu sa logotipom čisti felnu belog auta">
+              <h3>Točkovi i&nbsp;felne</h3>
+              <p>Felne čistimo ručno, između svakog kraka, pre nego što diramo&nbsp;lak.</p>
+            </li>
+            <li class="step">
+              <img class="step__pic" src="img/korak-pregled.webp" width="1080" height="1296" loading="lazy" alt="Odsjaj kružne lampe na izgrebanim vratima BMW X3">
+              <h3>Pregled pod lampom</h3>
+              <p>Kružna lampa pokaže gde su ogrebotine i&nbsp;koliko su&nbsp;duboke.</p>
+            </li>
+            <li class="step">
+              <img class="step__pic" src="img/korak-poliranje.webp" width="1080" height="1296" loading="lazy" alt="Beli Mercedes GLC sa oštrim odsjajem kružne lampe na braniku">
+              <h3>Poliranje u&nbsp;više faza</h3>
+              <p>Krećemo od grublje paste ka finijoj, dok odsjaj ne postane&nbsp;oštar.</p>
+            </li>
+            <li class="step">
+              <img class="step__pic" src="img/korak-priprema.webp" width="1200" height="1440" loading="lazy" alt="Ruka u crnoj rukavici prska Gyeon Prep">
+              <h3>Odmašćivanje</h3>
+              <p>Gyeon Prep skida ostatke paste, da keramika legne na čist&nbsp;lak.</p>
+            </li>
+            <li class="step">
+              <img class="step__pic" src="img/korak-provera.webp" width="1200" height="1440" loading="lazy" alt="Majstor sa lampom na glavi slika svoj odraz u crnoj lajsni">
+              <h3>Poslednja provera</h3>
+              <p>Gotovo je kad se majstor jasno vidi u&nbsp;laku. Ovo je stub na Range Rover&nbsp;Evoque-u.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pre-i-posle">
       <div class="wrap ba">
         <div class="head">
           <h2>Perionica ostavlja krugove po laku</h2>
@@ -458,13 +580,34 @@
       </div>
     </section>
 
-    <section class="odraz section--carbon">
+    <section class="section section--carbon" id="snimci">
       <div class="wrap">
         <div class="head">
-          <h2>Ovo je slikano u&nbsp;crnoj&nbsp;lajsni</h2>
-          <p class="lead">Stub na Range Rover Evoque-u posle&nbsp;poliranja.</p>
+          <h2>Stigao prljav, otišao&nbsp;crn</h2>
+          <p class="lead">BMW X3 na dolasku, pod lampom i&nbsp;na odlasku. Drugi snimak je Mercedes-AMG GT, spolja i&nbsp;ispod&nbsp;haube.</p>
         </div>
-        <div data-in><img data-pic src="img/odraz.webp" width="2000" height="1125" loading="lazy" alt="Majstor sa lampom na glavi slika svoj odraz u crnoj lajsni Range Rover Evoque-a"></div>
+        <div class="clips">
+          <figure class="clip" data-in>
+            <div class="clip__box" data-pic>
+              <video muted loop playsinline preload="none" poster="img/video-x3.webp" width="720" height="900" aria-label="Snimak BMW X3 pre i posle tretmana"><source src="video/bmw-x3.mp4" type="video/mp4"></video>
+              <button class="clip__btn" type="button" data-state="pauza" aria-label="Pusti snimak">
+                <svg class="i-play" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5 3v12l10-6z"/></svg>
+                <svg class="i-stop" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 3h3.500v12H4zM10.500 3H14v12h-3.500z"/></svg>
+              </button>
+            </div>
+            <figcaption class="cap">BMW X3, pre i&nbsp;posle</figcaption>
+          </figure>
+          <figure class="clip" data-in>
+            <div class="clip__box" data-pic>
+              <video muted loop playsinline preload="none" poster="img/video-amg.webp" width="720" height="900" aria-label="Snimak Mercedesa-AMG GT posle tretmana"><source src="video/mercedes-amg-gt.mp4" type="video/mp4"></video>
+              <button class="clip__btn" type="button" data-state="pauza" aria-label="Pusti snimak">
+                <svg class="i-play" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5 3v12l10-6z"/></svg>
+                <svg class="i-stop" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 3h3.500v12H4zM10.500 3H14v12h-3.500z"/></svg>
+              </button>
+            </div>
+            <figcaption class="cap">Mercedes-AMG&nbsp;GT</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -495,7 +638,26 @@
             <p>Tamni lak u&nbsp;kom se vide žice iznad&nbsp;dvorišta.</p>
           </li>
         </ul>
-        <a class="btn btn--line works__more" href="https://www.instagram.com/car_lab_srbija/" target="_blank" rel="noopener">Pogledaj ostale na Instagramu</a>
+      </div>
+      <ul class="rail" id="traka" tabindex="0" aria-label="Još automobila iz radionice">
+        <li><img src="img/auto-audi-q8.webp" width="720" height="720" loading="lazy" draggable="false" alt="Beli Audi Q8"><h3>Audi Q8</h3></li>
+        <li><img src="img/auto-peugeot-5008.webp" width="720" height="720" loading="lazy" draggable="false" alt="Plavi Peugeot 5008"><h3>Peugeot 5008</h3></li>
+        <li><img src="img/auto-skoda-kodiaq.webp" width="720" height="720" loading="lazy" draggable="false" alt="Crna Škoda Kodiaq sa upaljenim farovima"><h3>Škoda Kodiaq</h3></li>
+        <li><img src="img/auto-bmw-3.webp" width="720" height="720" loading="lazy" draggable="false" alt="Crni BMW serije 3 sa upaljenim farovima"><h3>BMW 3</h3></li>
+        <li><img src="img/auto-evoque.webp" width="720" height="720" loading="lazy" draggable="false" alt="Sivi Range Rover Evoque"><h3>Range Rover Evoque</h3></li>
+        <li><img src="img/auto-audi-q2.webp" width="720" height="720" loading="lazy" draggable="false" alt="Žuti Audi Q2"><h3>Audi Q2</h3></li>
+        <li><img src="img/auto-bmw-i3.webp" width="720" height="720" loading="lazy" draggable="false" alt="Sivi BMW i3"><h3>BMW i3</h3></li>
+        <li><img src="img/auto-smart.webp" width="720" height="720" loading="lazy" draggable="false" alt="Crni Smart"><h3>Smart</h3></li>
+        <li><img src="img/auto-bmw-x3.webp" width="720" height="720" loading="lazy" draggable="false" alt="Crni BMW X3"><h3>BMW X3</h3></li>
+        <li><img src="img/auto-golf-7.webp" width="720" height="720" loading="lazy" draggable="false" alt="Crni Volkswagen Golf 7 GTD"><h3>Golf 7 GTD</h3></li>
+        <li><img src="img/auto-bmw-e90.webp" width="720" height="720" loading="lazy" draggable="false" alt="Sivi BMW E90"><h3>BMW E90</h3></li>
+      </ul>
+      <div class="wrap rail__end">
+        <a class="btn btn--line" href="https://www.instagram.com/car_lab_srbija/" target="_blank" rel="noopener">Pogledaj ostale na Instagramu</a>
+        <div class="rail__nav">
+          <button type="button" data-dir="-1" aria-label="Prethodni automobili" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
+          <button type="button" data-dir="1" aria-label="Sledeći automobili"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button>
+        </div>
       </div>
     </section>
 
@@ -640,6 +802,92 @@
           if (k < 3) raf = requestAnimationFrame(step);
         })(t0);
       }
+
+      // Naslovi: svaka rec se podigne iza svoje ivice
+      $$('.head h2').forEach(function (h) {
+        var words = h.textContent.split(' '); h.textContent = '';
+        words.forEach(function (t, i) {
+          var o = document.createElement('span'), n = document.createElement('span');
+          o.className = 'w'; n.textContent = t; n.style.setProperty('--n', i); o.appendChild(n);
+          if (i) h.appendChild(document.createTextNode(' '));
+          h.appendChild(o);
+        });
+      });
+
+      // Lampa
+      (function () {
+        var sc = $('#lampa-scena'), lit = $('.lampa__svetlo', sc), x = 0.2, y = 0.3, tx = x, ty = y, on = false, mine = false;
+        function paint() { lit.style.setProperty('--x', (x * 100).toFixed(2) + '%'); lit.style.setProperty('--y', (y * 100).toFixed(2) + '%'); }
+        function tick() {
+          x += (tx - x) * 0.16; y += (ty - y) * 0.16; paint();
+          if (Math.abs(tx - x) + Math.abs(ty - y) > 0.0008) requestAnimationFrame(tick); else on = false;
+        }
+        function go(nx, ny) { tx = Math.min(1, Math.max(0, nx)); ty = Math.min(1, Math.max(0, ny)); if (calm) { x = tx; y = ty; paint(); } else if (!on) { on = true; requestAnimationFrame(tick); } }
+        function at(e) { var r = sc.getBoundingClientRect(); mine = true; go((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }
+        sc.addEventListener('pointermove', at); sc.addEventListener('pointerdown', at);
+        sc.addEventListener('keydown', function (e) {
+          var k = { ArrowLeft: [-0.06, 0], ArrowRight: [0.06, 0], ArrowUp: [0, -0.08], ArrowDown: [0, 0.08] }[e.key];
+          if (k) { e.preventDefault(); mine = true; go(tx + k[0], ty + k[1]); }
+        });
+        if (calm) return;
+        paint();
+        // Prvi put sama predje preko laka, pa stane na ogrebotinama
+        new IntersectionObserver(function (es, o) {
+          if (!es[0].isIntersecting) return;
+          o.disconnect();
+          var t0 = performance.now();
+          (function sweep(t) {
+            if (mine) return;
+            var k = Math.min(1, Math.max(0, t - t0) / 2600), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            x = tx = 0.2 + 0.34 * e; y = ty = 0.3 + 0.32 * e - 0.12 * Math.sin(Math.PI * e); paint();
+            if (k < 1) requestAnimationFrame(sweep);
+          })(t0);
+        }, { threshold: 0.45 }).observe(sc);
+      })();
+
+      // Postupak: korak na sredini ekrana menja sliku
+      (function () {
+        var steps = $$('.step'), pics = $$('.stage img'), bar = $('.stage__bar');
+        var o = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            var i = steps.indexOf(e.target);
+            steps.forEach(function (s, n) { s.classList.toggle('is-on', n === i); });
+            pics.forEach(function (p, n) { p.classList.toggle('is-on', n <= i); });
+            bar.style.transform = 'scaleX(' + (i + 1) / steps.length + ')';
+          });
+        }, { rootMargin: '-50% 0px -50% 0px' });
+        steps.forEach(function (s) { o.observe(s); });
+      })();
+
+      // Snimci: idu samo dok su na ekranu
+      $$('.clip').forEach(function (c) {
+        var v = $('video', c), b = $('.clip__btn', c), held = calm;
+        function show(run) { b.dataset.state = run ? 'ide' : 'pauza'; b.setAttribute('aria-label', run ? 'Pauziraj snimak' : 'Pusti snimak'); }
+        v.addEventListener('play', function () { show(true); }); v.addEventListener('pause', function () { show(false); });
+        b.addEventListener('click', function () { held = !v.paused; if (held) v.pause(); else v.play().catch(function () {}); });
+        new IntersectionObserver(function (es) { if (es[0].isIntersecting) { if (!held) v.play().catch(function () {}); } else v.pause(); }, { threshold: 0.35 }).observe(v);
+      });
+
+      // Traka sa automobilima
+      (function () {
+        var t = $('#traka'), bs = $$('.rail__nav button'), down = null;
+        function ends() { bs[0].disabled = t.scrollLeft < 8; bs[1].disabled = t.scrollLeft > t.scrollWidth - t.clientWidth - 8; }
+        bs.forEach(function (b) { b.addEventListener('click', function () { var w = $('li', t).offsetWidth + 24; t.scrollBy({ left: b.dataset.dir * w * Math.max(1, Math.floor(t.clientWidth / w) - 1), behavior: calm ? 'auto' : 'smooth' }); }); });
+        t.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
+        t.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button === 0) { down = { x: e.clientX, s: t.scrollLeft }; t.setPointerCapture(e.pointerId); t.classList.add('is-drag'); } });
+        t.addEventListener('pointermove', function (e) { if (down) t.scrollLeft = down.s - (e.clientX - down.x); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { t.addEventListener(n, function () { down = null; t.classList.remove('is-drag'); }); });
+      })();
+
+      // Aktivna stavka u meniju
+      var links = $$('#meni a');
+      var spy = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) links.forEach(function (a) { if (a.hash === '#' + e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+        });
+      }, { rootMargin: '-40% 0px -60% 0px' });
+      $$('main > section').forEach(function (x) { spy.observe(x); });
 
       // Pojava pri skrolu
       var io = new IntersectionObserver(function (es) {
