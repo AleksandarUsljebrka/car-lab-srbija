@@ -234,6 +234,8 @@
 
     /* Postupak: slika stoji, koraci prolaze */
     .steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3xl); }
+    .steps__pin { display: contents; }
+    .steps__mark { display: none; }
     .stage { position: sticky; top: calc(var(--nav-h) + var(--space-lg)); height: min(calc(100svh - var(--nav-h) - var(--space-2xl)), 720px); overflow: hidden; border-radius: var(--radius); background: var(--color-carbon-2); }
     .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); transition: clip-path 700ms var(--ease-in-out); }
     .stage img.is-on { clip-path: inset(0 0 0 0); }
@@ -380,6 +382,25 @@
       .step p { color: var(--color-ink-2); }
       .step__pic { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; margin-bottom: var(--space-md); border-radius: var(--radius); }
     }
+    /* Telefon: sekcija stoji, koraci se smenjuju. Bez skripte, u polozenom telefonu
+       i sa iskljucenim animacijama koraci ostaju jedan ispod drugog. */
+    @media (max-width: 768px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+      .js .steps { --seg: 60svh; position: relative; display: block; height: calc(100svh + 5 * var(--seg)); }
+      .js .steps__pin { position: sticky; top: var(--nav-h); display: flex; flex-direction: column; gap: var(--space-lg); height: calc(100svh - var(--nav-h)); padding-block: var(--space-md) var(--space-lg); }
+      .js .stage { position: relative; top: auto; display: block; flex: 1; height: auto; min-height: 0; }
+      .stage img:nth-child(1) { object-position: 0 50%; }
+      .stage img:nth-child(2) { object-position: 0 50%; }
+      .stage img:nth-child(3) { object-position: 70% 50%; }
+      .stage img:nth-child(4) { object-position: 100% 50%; }
+      .js .steps__list { display: grid; }
+      .js .step { grid-area: 1 / 1; justify-content: flex-start; margin-top: 0; opacity: 0; transform: translateY(20px); transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
+      .js .step.is-past { transform: translateY(-20px); }
+      .js .step.is-on { opacity: 1; transform: none; transition: opacity 360ms var(--ease-out) 180ms, transform 360ms var(--ease-out) 180ms; }
+      .js .step__pic { display: none; }
+      .js .steps__mark { position: absolute; left: 0; display: block; width: 1px; height: var(--seg); top: calc(50svh + var(--m) * var(--seg)); pointer-events: none; }
+      .js .steps__mark:first-of-type { top: 0; height: calc(50svh + var(--seg)); }
+      .js .steps__mark:last-of-type { height: auto; bottom: 0; }
+    }
     @media (min-width: 481px) and (max-width: 768px) {
       .scene { --w: 150vw; left: -45.9vw; }
     }
@@ -520,41 +541,44 @@
           <h2>Pet koraka do&nbsp;odsjaja</h2>
         </div>
         <div class="steps">
-          <div class="stage" aria-hidden="true">
-            <img class="is-on" src="img/korak-tockovi.webp" width="1200" height="1440" loading="lazy" alt="">
-            <img src="img/korak-pregled.webp" width="1080" height="1296" loading="lazy" alt="">
-            <img src="img/korak-poliranje.webp" width="1080" height="1296" loading="lazy" alt="">
-            <img src="img/korak-priprema.webp" width="1200" height="1440" loading="lazy" alt="">
-            <img src="img/korak-provera.webp" width="1200" height="1440" loading="lazy" alt="">
-            <div class="stage__bar"></div>
+          <span class="steps__mark" style="--m: 0"></span><span class="steps__mark" style="--m: 1"></span><span class="steps__mark" style="--m: 2"></span><span class="steps__mark" style="--m: 3"></span><span class="steps__mark" style="--m: 4"></span>
+          <div class="steps__pin">
+            <div class="stage" aria-hidden="true">
+              <img class="is-on" src="img/korak-tockovi.webp" width="1200" height="1440" loading="lazy" alt="">
+              <img src="img/korak-pregled.webp" width="1080" height="1296" loading="lazy" alt="">
+              <img src="img/korak-poliranje.webp" width="1080" height="1296" loading="lazy" alt="">
+              <img src="img/korak-priprema.webp" width="1200" height="1440" loading="lazy" alt="">
+              <img src="img/korak-provera.webp" width="1200" height="1440" loading="lazy" alt="">
+              <div class="stage__bar"></div>
+            </div>
+            <ol class="steps__list">
+              <li class="step is-on">
+                <img class="step__pic" src="img/korak-tockovi.webp" width="1200" height="1440" loading="lazy" alt="Majstor u duksu sa logotipom čisti felnu belog auta">
+                <h3>Točkovi i&nbsp;felne</h3>
+                <p>Felne čistimo ručno, između svakog kraka, pre nego što diramo&nbsp;lak.</p>
+              </li>
+              <li class="step">
+                <img class="step__pic" src="img/korak-pregled.webp" width="1080" height="1296" loading="lazy" alt="Odsjaj kružne lampe na izgrebanim vratima BMW X3">
+                <h3>Pregled pod lampom</h3>
+                <p>Kružna lampa pokaže gde su ogrebotine i&nbsp;koliko su&nbsp;duboke.</p>
+              </li>
+              <li class="step">
+                <img class="step__pic" src="img/korak-poliranje.webp" width="1080" height="1296" loading="lazy" alt="Beli Mercedes GLC sa oštrim odsjajem kružne lampe na braniku">
+                <h3>Poliranje u&nbsp;više faza</h3>
+                <p>Krećemo od grublje paste ka finijoj, dok odsjaj ne postane&nbsp;oštar.</p>
+              </li>
+              <li class="step">
+                <img class="step__pic" src="img/korak-priprema.webp" width="1200" height="1440" loading="lazy" alt="Ruka u crnoj rukavici prska Gyeon Prep">
+                <h3>Odmašćivanje</h3>
+                <p>Gyeon Prep skida ostatke paste, da keramika legne na čist&nbsp;lak.</p>
+              </li>
+              <li class="step">
+                <img class="step__pic" src="img/korak-provera.webp" width="1200" height="1440" loading="lazy" alt="Majstor sa lampom na glavi slika svoj odraz u crnoj lajsni">
+                <h3>Poslednja provera</h3>
+                <p>Gotovo je kad se majstor jasno vidi u&nbsp;laku. Ovo je stub na Range Rover&nbsp;Evoque-u.</p>
+              </li>
+            </ol>
           </div>
-          <ol class="steps__list">
-            <li class="step is-on">
-              <img class="step__pic" src="img/korak-tockovi.webp" width="1200" height="1440" loading="lazy" alt="Majstor u duksu sa logotipom čisti felnu belog auta">
-              <h3>Točkovi i&nbsp;felne</h3>
-              <p>Felne čistimo ručno, između svakog kraka, pre nego što diramo&nbsp;lak.</p>
-            </li>
-            <li class="step">
-              <img class="step__pic" src="img/korak-pregled.webp" width="1080" height="1296" loading="lazy" alt="Odsjaj kružne lampe na izgrebanim vratima BMW X3">
-              <h3>Pregled pod lampom</h3>
-              <p>Kružna lampa pokaže gde su ogrebotine i&nbsp;koliko su&nbsp;duboke.</p>
-            </li>
-            <li class="step">
-              <img class="step__pic" src="img/korak-poliranje.webp" width="1080" height="1296" loading="lazy" alt="Beli Mercedes GLC sa oštrim odsjajem kružne lampe na braniku">
-              <h3>Poliranje u&nbsp;više faza</h3>
-              <p>Krećemo od grublje paste ka finijoj, dok odsjaj ne postane&nbsp;oštar.</p>
-            </li>
-            <li class="step">
-              <img class="step__pic" src="img/korak-priprema.webp" width="1200" height="1440" loading="lazy" alt="Ruka u crnoj rukavici prska Gyeon Prep">
-              <h3>Odmašćivanje</h3>
-              <p>Gyeon Prep skida ostatke paste, da keramika legne na čist&nbsp;lak.</p>
-            </li>
-            <li class="step">
-              <img class="step__pic" src="img/korak-provera.webp" width="1200" height="1440" loading="lazy" alt="Majstor sa lampom na glavi slika svoj odraz u crnoj lajsni">
-              <h3>Poslednja provera</h3>
-              <p>Gotovo je kad se majstor jasno vidi u&nbsp;laku. Ovo je stub na Range Rover&nbsp;Evoque-u.</p>
-            </li>
-          </ol>
         </div>
       </div>
     </section>
@@ -845,19 +869,24 @@
         }, { threshold: 0.45 }).observe(sc);
       })();
 
-      // Postupak: korak na sredini ekrana menja sliku
+      // Postupak: na desktopu sliku menja korak na sredini ekrana,
+      // a na telefonu nevidljive oznake koje prolaze iza zakljucane sekcije
       (function () {
-        var steps = $$('.step'), pics = $$('.stage img'), bar = $('.stage__bar');
+        var steps = $$('.step'), marks = $$('.steps__mark'), pics = $$('.stage img'), bar = $('.stage__bar');
+        function show(i) {
+          steps.forEach(function (s, n) { s.classList.toggle('is-on', n === i); s.classList.toggle('is-past', n < i); });
+          pics.forEach(function (p, n) { p.classList.toggle('is-on', n <= i); });
+          bar.style.transform = 'scaleX(' + (i + 1) / steps.length + ')';
+        }
         var o = new IntersectionObserver(function (es) {
+          var pinned = marks[0].offsetParent !== null;
           es.forEach(function (e) {
             if (!e.isIntersecting) return;
-            var i = steps.indexOf(e.target);
-            steps.forEach(function (s, n) { s.classList.toggle('is-on', n === i); });
-            pics.forEach(function (p, n) { p.classList.toggle('is-on', n <= i); });
-            bar.style.transform = 'scaleX(' + (i + 1) / steps.length + ')';
+            var i = (pinned ? marks : steps).indexOf(e.target);
+            if (i > -1) show(i);
           });
         }, { rootMargin: '-50% 0px -50% 0px' });
-        steps.forEach(function (s) { o.observe(s); });
+        steps.concat(marks).forEach(function (x) { o.observe(x); });
       })();
 
       // Snimci: idu samo dok su na ekranu
